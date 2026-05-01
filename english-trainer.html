@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0d0d0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="eng.train">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<title>eng.trainer</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0d0d0f;
+  --surface: #161618;
+  --card: #1e1e22;
+  --border: #2a2a30;
+  --accent: #e8ff5a;
+  --accent2: #5af0e8;
+  --accent3: #ff5a8a;
+  --purple: #a46eff;
+  --text: #f0f0f0;
+  --muted: #777;
+  --success: #4ade80;
+  --radius: 16px;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(232,255,90,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(232,255,90,0.025) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.app {
+  position: relative;
+  z-index: 1;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 24px 16px 90px;
+}
+
+/* ======= HEADER ======= */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.logo {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 22px;
+  letter-spacing: -0.5px;
+}
+.logo span { color: var(--accent); }
+
+.header-right { display: flex; align-items: center; gap: 10px; }
+
+.streak-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: 7px 13px;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+/* ======= SESSION TIMER ======= */
+.session-timer {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.timer-circle {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.timer-circle svg {
+  width: 52px;
+  height: 52px;
+  transform: rotate(-90deg);
+}
+
+.timer-circle .track { fill: none; stroke: var(--border); stroke-width: 3; }
+.timer-circle .prog { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; transition: stroke-dashoffset 1s linear; }
+
+.timer-num {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 11px;
+  color: var(--accent);
+}
+
+.timer-info { flex: 1; }
+.timer-label { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 13px; margin-bottom: 2px; }
+.timer-sub { font-size: 12px; color: var(--muted); }
+
+.timer-btn {
+  background: rgba(232,255,90,0.12);
+  border: 1px solid rgba(232,255,90,0.25);
+  border-radius: 10px;
+  padding: 8px 14px;
+  color: var(--accent);
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.timer-btn:hover { background: rgba(232,255,90,0.2); }
+
+/* ======= XP BAR ======= */
+.xp-bar-wrap {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  margin-bottom: 22px;
+}
+
+.xp-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 9px;
+}
+.xp-labels strong { color: var(--text); }
+
+.xp-bar { height: 7px; background: var(--border); border-radius: 100px; overflow: hidden; }
+.xp-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  border-radius: 100px;
+  transition: width 0.6s cubic-bezier(.34,1.56,.64,1);
+}
+
+/* ======= SECTION TITLE ======= */
+.section-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 11px;
+}
+
+/* ======= DAILY PLAN ======= */
+.plan-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin-bottom: 22px;
+}
+
+.plan-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.plan-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 16px; }
+.plan-sub { font-size: 12px; color: var(--muted); }
+
+.task-list { display: flex; flex-direction: column; gap: 8px; }
+
+.task-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 12px;
+  background: var(--surface);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.18s;
+  border: 1px solid transparent;
+}
+.task-item:hover { border-color: var(--border); transform: translateX(2px); }
+.task-item.done { opacity: 0.45; pointer-events: none; }
+
+.task-check {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  font-size: 11px;
+  transition: all 0.2s;
+}
+.task-item.done .task-check { background: var(--success); border-color: var(--success); }
+
+.task-info { flex: 1; min-width: 0; }
+.task-name { font-size: 14px; font-weight: 500; }
+.task-meta { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+.task-sub { font-size: 11px; color: var(--muted); }
+.task-time { font-size: 11px; color: var(--accent2); }
+.task-xp { font-size: 12px; color: var(--accent); font-family: 'Syne', sans-serif; font-weight: 700; flex-shrink: 0; }
+
+/* ======= BONUS MODES ======= */
+.bonus-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.bonus-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  cursor: pointer;
+  transition: all 0.18s;
+  position: relative;
+  overflow: hidden;
+}
+.bonus-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.bonus-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.bonus-card:hover::after { opacity: 1; }
+.bonus-card.c1::after { background: radial-gradient(circle at 80% 20%, rgba(90,240,232,0.1), transparent 60%); }
+.bonus-card.c2::after { background: radial-gradient(circle at 80% 20%, rgba(164,110,255,0.1), transparent 60%); }
+.bonus-card.c3::after { background: radial-gradient(circle at 80% 20%, rgba(255,90,138,0.1), transparent 60%); }
+.bonus-card.c4::after { background: radial-gradient(circle at 80% 20%, rgba(232,255,90,0.1), transparent 60%); }
+
+.bonus-icon { font-size: 26px; margin-bottom: 8px; }
+.bonus-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 14px; margin-bottom: 3px; }
+.bonus-desc { font-size: 11px; color: var(--muted); line-height: 1.4; }
+.bonus-time { position: absolute; top: 10px; right: 10px; font-size: 10px; color: var(--muted); background: var(--border); border-radius: 100px; padding: 2px 7px; font-family: 'Syne', sans-serif; }
+
+/* ======= REMINDERS ======= */
+.reminder-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.reminder-icon { font-size: 24px; }
+.reminder-info { flex: 1; }
+.reminder-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 13px; }
+.reminder-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+.toggle {
+  width: 42px; height: 24px;
+  background: var(--border);
+  border-radius: 100px;
+  cursor: pointer;
+  position: relative;
+  transition: background 0.2s;
+  flex-shrink: 0;
+}
+.toggle.on { background: var(--accent); }
+.toggle::after {
+  content: '';
+  position: absolute;
+  top: 2px; left: 2px;
+  width: 20px; height: 20px;
+  background: white;
+  border-radius: 50%;
+  transition: transform 0.2s;
+}
+.toggle.on::after { transform: translateX(18px); }
+
+/* ======= PAGES ======= */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ======= WORD LIST ======= */
+.word-list { display: flex; flex-direction: column; gap: 8px; }
+
+.word-item {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.word-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.lvl-0 { background: var(--accent3); }
+.lvl-1 { background: #f59e0b; }
+.lvl-2 { background: var(--accent2); }
+.lvl-3 { background: var(--success); }
+
+.word-en { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 15px; flex: 1; }
+.word-ru { font-size: 13px; color: var(--muted); margin-right: 8px; }
+.word-tag { font-size: 10px; background: var(--border); border-radius: 100px; padding: 2px 7px; color: var(--muted); font-family: 'Syne', sans-serif; }
+
+/* ======= PROGRESS ======= */
+.week-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin-bottom: 20px;
+}
+.day-dot {
+  aspect-ratio: 1;
+  border-radius: 8px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  color: var(--muted);
+  gap: 3px;
+}
+.day-dot.done { background: rgba(232,255,90,0.12); border-color: rgba(232,255,90,0.3); }
+.day-dot .dot-inner { width: 7px; height: 7px; border-radius: 50%; background: var(--border); }
+.day-dot.done .dot-inner { background: var(--accent); }
+
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 22px; }
+.stat-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 14px;
+}
+.stat-card-val { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 30px; color: var(--accent); }
+.stat-card-label { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+.today-time-card {
+  background: linear-gradient(135deg, rgba(232,255,90,0.08), rgba(90,240,232,0.05));
+  border: 1px solid rgba(232,255,90,0.2);
+  border-radius: var(--radius);
+  padding: 20px;
+  text-align: center;
+  margin-bottom: 20px;
+}
+.today-time-val { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 42px; color: var(--accent); }
+.today-time-label { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.today-time-target { font-size: 12px; color: var(--accent2); margin-top: 6px; }
+
+/* ======= BOTTOM NAV ======= */
+.bottom-nav {
+  position: fixed;
+  bottom: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 100%; max-width: 480px;
+  background: rgba(22,22,24,0.95);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid var(--border);
+  display: flex;
+  padding: 10px 0 20px;
+  z-index: 50;
+}
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  opacity: 0.4;
+  transition: opacity 0.2s;
+  font-size: 10px;
+  font-family: 'Syne', sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.nav-item.active { opacity: 1; color: var(--accent); }
+.nav-icon { font-size: 21px; }
+
+/* ======= OVERLAY / EXERCISE SHEET ======= */
+.overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.88);
+  backdrop-filter: blur(10px);
+  z-index: 100;
+  align-items: flex-end;
+  justify-content: center;
+}
+.overlay.active { display: flex; }
+
+.exercise-sheet {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 26px 26px 0 0;
+  width: 100%; max-width: 480px;
+  padding: 28px 22px 44px;
+  animation: slideUp 0.28s cubic-bezier(.34,1.2,.64,1);
+  max-height: 92dvh;
+  overflow-y: auto;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(100%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.sheet-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+.sheet-mode { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent); }
+.sheet-progress { font-size: 13px; color: var(--muted); }
+
+.close-btn {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  background: var(--card);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; color: var(--muted);
+  transition: all 0.2s;
+}
+.close-btn:hover { color: var(--text); border-color: var(--muted); }
+
+/* ======= FLASHCARD ======= */
+.flashcard {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 36px 22px;
+  text-align: center;
+  margin-bottom: 20px;
+  cursor: pointer;
+  min-height: 170px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s;
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+}
+.flashcard::before {
+  content: '';
+  position: absolute;
+  top: -50%; left: -50%;
+  width: 200%; height: 200%;
+  background: radial-gradient(circle at center, rgba(232,255,90,0.04), transparent 60%);
+  pointer-events: none;
+}
+.flashcard:active { transform: scale(0.98); }
+
+.card-word { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 34px; margin-bottom: 6px; letter-spacing: -1px; }
+.card-phonetic { font-size: 15px; color: var(--accent2); font-style: italic; margin-bottom: 10px; }
+.card-hint { font-size: 12px; color: var(--muted); }
+.card-translation { display: none; font-size: 20px; color: var(--accent); font-family: 'Syne', sans-serif; font-weight: 700; margin-top: 14px; animation: fadeIn 0.3s ease; }
+.card-example { display: none; font-size: 13px; color: var(--muted); font-style: italic; margin-top: 10px; animation: fadeIn 0.3s ease; line-height: 1.6; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.btn-row { display: flex; gap: 8px; }
+.btn {
+  flex: 1; padding: 14px 8px;
+  border-radius: 13px; border: none;
+  font-family: 'Syne', sans-serif; font-weight: 700; font-size: 13px;
+  cursor: pointer; transition: all 0.2s;
+}
+.btn-bad { background: rgba(255,90,138,0.15); color: var(--accent3); border: 1px solid rgba(255,90,138,0.3); }
+.btn-ok { background: rgba(232,255,90,0.1); color: var(--accent); border: 1px solid rgba(232,255,90,0.2); }
+.btn-good { background: rgba(74,222,128,0.15); color: var(--success); border: 1px solid rgba(74,222,128,0.3); }
+.btn:hover { transform: translateY(-2px); filter: brightness(1.2); }
+
+.btn-primary {
+  width: 100%; padding: 17px;
+  border-radius: 14px; border: none;
+  background: var(--accent); color: #0d0d0f;
+  font-family: 'Syne', sans-serif; font-weight: 800; font-size: 16px;
+  cursor: pointer; transition: all 0.2s; margin-top: 14px;
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(232,255,90,0.28); }
+.btn-primary:disabled { opacity: 0.4; transform: none; }
+
+/* ======= GRAMMAR ======= */
+.grammar-q {
+  font-size: 19px; font-family: 'Syne', sans-serif; font-weight: 700;
+  line-height: 1.55; margin-bottom: 22px; text-align: center;
+}
+.grammar-q .blank { display: inline-block; border-bottom: 3px solid var(--accent); min-width: 70px; color: var(--accent); padding: 0 6px; }
+
+.options-grid { display: flex; flex-direction: column; gap: 9px; margin-bottom: 14px; }
+.option-btn {
+  padding: 14px 18px; border-radius: 12px;
+  border: 1px solid var(--border); background: var(--card);
+  color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 15px;
+  cursor: pointer; text-align: left; transition: all 0.18s;
+}
+.option-btn:hover { border-color: var(--accent); background: rgba(232,255,90,0.05); }
+.option-btn.correct { border-color: var(--success); background: rgba(74,222,128,0.1); color: var(--success); }
+.option-btn.wrong { border-color: var(--accent3); background: rgba(255,90,138,0.1); color: var(--accent3); }
+
+.explain-box {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 12px 14px; margin-top: 12px;
+  font-size: 13px; color: var(--muted); line-height: 1.5;
+  animation: fadeIn 0.3s ease;
+}
+
+/* ======= TYPING ======= */
+.typing-prompt {
+  text-align: center; font-family: 'Syne', sans-serif; font-weight: 700;
+  font-size: 20px; margin-bottom: 22px; line-height: 1.4;
+}
+.typing-hint { font-size: 12px; color: var(--muted); text-align: center; margin-bottom: 14px; }
+
+.typing-input {
+  width: 100%; background: var(--card);
+  border: 2px solid var(--border); border-radius: 14px;
+  padding: 15px 16px; font-size: 17px;
+  color: var(--text); font-family: 'DM Sans', sans-serif;
+  outline: none; transition: border-color 0.2s; margin-bottom: 12px;
+}
+.typing-input:focus { border-color: var(--accent); }
+.typing-input.correct { border-color: var(--success); }
+.typing-input.wrong { border-color: var(--accent3); }
+
+.feedback-msg {
+  text-align: center; font-family: 'Syne', sans-serif; font-weight: 700;
+  font-size: 15px; min-height: 22px; margin-bottom: 12px; transition: all 0.3s;
+}
+.feedback-msg.good { color: var(--success); }
+.feedback-msg.bad { color: var(--accent3); }
+
+/* ======= READING ======= */
+.reading-text {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 16px; padding: 20px;
+  font-size: 15px; line-height: 1.8; margin-bottom: 18px;
+  color: #ddd;
+}
+.reading-text .highlight { color: var(--accent); font-weight: 600; }
+
+.reading-q { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 16px; margin-bottom: 16px; }
+
+/* ======= LISTENING ======= */
+.listen-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 20px; padding: 28px 22px;
+  text-align: center; margin-bottom: 20px;
+}
+.listen-word { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 48px; letter-spacing: -2px; margin-bottom: 8px; }
+.listen-sub { font-size: 14px; color: var(--muted); margin-bottom: 18px; }
+.listen-btn {
+  background: rgba(232,255,90,0.12); border: 1px solid rgba(232,255,90,0.25);
+  border-radius: 50%; width: 56px; height: 56px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; cursor: pointer; margin: 0 auto;
+  transition: all 0.2s;
+}
+.listen-btn:hover { background: rgba(232,255,90,0.22); transform: scale(1.08); }
+
+/* ======= RESULT ======= */
+.result-screen { text-align: center; padding: 16px 0; }
+.result-emoji { font-size: 60px; margin-bottom: 14px; }
+.result-title { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 26px; margin-bottom: 6px; }
+.result-sub { color: var(--muted); font-size: 14px; margin-bottom: 22px; }
+
+.result-stats { display: flex; justify-content: center; gap: 22px; margin-bottom: 22px; }
+.r-stat { text-align: center; }
+.r-stat-val { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 26px; color: var(--accent); }
+.r-stat-label { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+/* ======= TABS ======= */
+.tabs {
+  display: flex; background: var(--card);
+  border-radius: 12px; padding: 4px;
+  margin-bottom: 18px; gap: 4px;
+}
+.tab {
+  flex: 1; padding: 9px; border-radius: 8px;
+  text-align: center; font-family: 'Syne', sans-serif; font-weight: 700;
+  font-size: 12px; cursor: pointer; color: var(--muted); transition: all 0.2s;
+}
+.tab.active { background: var(--border); color: var(--text); }
+
+/* ======= INSTALL BANNER ======= */
+.install-banner {
+  background: linear-gradient(135deg, rgba(232,255,90,0.1), rgba(90,240,232,0.06));
+  border: 1px solid rgba(232,255,90,0.25);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  display: flex; align-items: center; gap: 14px;
+  margin-bottom: 20px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.install-banner:hover { border-color: rgba(232,255,90,0.4); }
+.install-banner.hidden { display: none; }
+.install-icon { font-size: 28px; }
+.install-info { flex: 1; }
+.install-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 14px; }
+.install-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.install-arrow { font-size: 20px; color: var(--accent); }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ===== HOME ===== -->
+  <div class="page active" id="page-home">
+    <div class="header">
+      <div class="logo">eng<span>.</span>trainer</div>
+      <div class="header-right">
+        <div class="streak-badge">🔥 <span id="streak-num">0</span></div>
+      </div>
+    </div>
+
+    <!-- Install banner -->
+    <div class="install-banner hidden" id="install-banner" onclick="installPWA()">
+      <div class="install-icon">📲</div>
+      <div class="install-info">
+        <div class="install-title">Add to Home Screen</div>
+        <div class="install-sub">Работает как приложение, без браузера</div>
+      </div>
+      <div class="install-arrow">→</div>
+    </div>
+
+    <!-- Session timer -->
+    <div class="session-timer">
+      <div class="timer-circle">
+        <svg viewBox="0 0 52 52">
+          <circle class="track" cx="26" cy="26" r="22"/>
+          <circle class="prog" id="timer-prog" cx="26" cy="26" r="22"
+            stroke-dasharray="138.2"
+            stroke-dashoffset="138.2"/>
+        </svg>
+        <div class="timer-num" id="timer-display">0m</div>
+      </div>
+      <div class="timer-info">
+        <div class="timer-label" id="timer-label">Session timer</div>
+        <div class="timer-sub" id="timer-sub">Goal: 30–60 min/day</div>
+      </div>
+      <button class="timer-btn" id="timer-btn" onclick="toggleTimer()">Start</button>
+    </div>
+
+    <!-- XP bar -->
+    <div class="xp-bar-wrap">
+      <div class="xp-labels">
+        <span>Level <strong id="level-num">1</strong></span>
+        <span id="xp-text">0 / 100 XP</span>
+      </div>
+      <div class="xp-bar"><div class="xp-fill" id="xp-fill" style="width:0%"></div></div>
+    </div>
+
+    <!-- Daily plan -->
+    <div class="section-title">Today's plan</div>
+    <div class="plan-card">
+      <div class="plan-header">
+        <div class="plan-title">Daily Tasks</div>
+        <div class="plan-sub" id="task-progress">0 / 6 done</div>
+      </div>
+      <div class="task-list">
+        <div class="task-item" id="task-vocab" onclick="startEx('flashcard')">
+          <div class="task-check" id="check-vocab"></div>
+          <div class="task-info">
+            <div class="task-name">Vocabulary</div>
+            <div class="task-meta"><span class="task-sub">10 new words</span><span class="task-time">~5 min</span></div>
+          </div>
+          <div class="task-xp">+20 XP</div>
+        </div>
+        <div class="task-item" id="task-grammar" onclick="startEx('grammar')">
+          <div class="task-check" id="check-grammar"></div>
+          <div class="task-info">
+            <div class="task-name">Grammar</div>
+            <div class="task-meta"><span class="task-sub">8 exercises</span><span class="task-time">~8 min</span></div>
+          </div>
+          <div class="task-xp">+20 XP</div>
+        </div>
+        <div class="task-item" id="task-typing" onclick="startEx('typing')">
+          <div class="task-check" id="check-typing"></div>
+          <div class="task-info">
+            <div class="task-name">Write it out</div>
+            <div class="task-meta"><span class="task-sub">8 sentences</span><span class="task-time">~8 min</span></div>
+          </div>
+          <div class="task-xp">+20 XP</div>
+        </div>
+        <div class="task-item" id="task-reading" onclick="startEx('reading')">
+          <div class="task-check" id="check-reading"></div>
+          <div class="task-info">
+            <div class="task-name">Reading</div>
+            <div class="task-meta"><span class="task-sub">Short text + questions</span><span class="task-time">~7 min</span></div>
+          </div>
+          <div class="task-xp">+15 XP</div>
+        </div>
+        <div class="task-item" id="task-listening" onclick="startEx('listening')">
+          <div class="task-check" id="check-listening"></div>
+          <div class="task-info">
+            <div class="task-name">Listening</div>
+            <div class="task-meta"><span class="task-sub">Guess the word</span><span class="task-time">~5 min</span></div>
+          </div>
+          <div class="task-xp">+15 XP</div>
+        </div>
+        <div class="task-item" id="task-review" onclick="startEx('review')">
+          <div class="task-check" id="check-review"></div>
+          <div class="task-info">
+            <div class="task-name">Review</div>
+            <div class="task-meta"><span class="task-sub">Spaced repetition</span><span class="task-time">~5 min</span></div>
+          </div>
+          <div class="task-xp">+10 XP</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bonus modes -->
+    <div class="section-title">Extra practice</div>
+    <div class="bonus-grid">
+      <div class="bonus-card c1" onclick="startEx('it-vocab')">
+        <div class="bonus-time">~10 min</div>
+        <div class="bonus-icon">💻</div>
+        <div class="bonus-name">IT English</div>
+        <div class="bonus-desc">Terms for dev work</div>
+      </div>
+      <div class="bonus-card c2" onclick="startEx('f1-vocab')">
+        <div class="bonus-time">~5 min</div>
+        <div class="bonus-icon">🏎️</div>
+        <div class="bonus-name">F1 English</div>
+        <div class="bonus-desc">Racing vocabulary</div>
+      </div>
+      <div class="bonus-card c3" onclick="startEx('phrases')">
+        <div class="bonus-time">~8 min</div>
+        <div class="bonus-icon">💬</div>
+        <div class="bonus-name">Phrases</div>
+        <div class="bonus-desc">Common expressions</div>
+      </div>
+      <div class="bonus-card c4" onclick="startEx('prepositions')">
+        <div class="bonus-time">~7 min</div>
+        <div class="bonus-icon">🔗</div>
+        <div class="bonus-name">Prepositions</div>
+        <div class="bonus-desc">in / on / at / for...</div>
+      </div>
+    </div>
+
+    <!-- Reminders -->
+    <div class="section-title">Reminders</div>
+    <div class="reminder-card">
+      <div class="reminder-icon">⏰</div>
+      <div class="reminder-info">
+        <div class="reminder-title">Morning session</div>
+        <div class="reminder-sub">09:00 — начать учиться</div>
+      </div>
+      <div class="toggle" id="tog-morning" onclick="toggleReminder('morning')"></div>
+    </div>
+    <div class="reminder-card">
+      <div class="reminder-icon">🌙</div>
+      <div class="reminder-info">
+        <div class="reminder-title">Evening review</div>
+        <div class="reminder-sub">21:00 — повторить слова</div>
+      </div>
+      <div class="toggle" id="tog-evening" onclick="toggleReminder('evening')"></div>
+    </div>
+  </div>
+
+  <!-- ===== WORDS ===== -->
+  <div class="page" id="page-vocab">
+    <div class="header">
+      <div class="logo">my <span>words</span></div>
+    </div>
+    <div class="tabs">
+      <div class="tab active" onclick="filterWords('all',this)">All</div>
+      <div class="tab" onclick="filterWords('learning',this)">Learning</div>
+      <div class="tab" onclick="filterWords('mastered',this)">Mastered</div>
+      <div class="tab" onclick="filterWords('it',this)">IT</div>
+    </div>
+    <div class="word-list" id="word-list"></div>
+  </div>
+
+  <!-- ===== PROGRESS ===== -->
+  <div class="page" id="page-progress">
+    <div class="header">
+      <div class="logo">my <span>progress</span></div>
+    </div>
+
+    <div class="today-time-card">
+      <div class="today-time-val" id="today-time-val">0m</div>
+      <div class="today-time-label">studied today</div>
+      <div class="today-time-target" id="today-time-target">Goal: 30 min · 0% done</div>
+    </div>
+
+    <div class="section-title">This week</div>
+    <div class="week-grid" id="week-grid"></div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-card-val" id="s-streak">0</div>
+        <div class="stat-card-label">🔥 Streak (days)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-val" id="s-words">0</div>
+        <div class="stat-card-label">📚 Words learned</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-val" id="s-xp">0</div>
+        <div class="stat-card-label">⚡ Total XP</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-val" id="s-sessions">0</div>
+        <div class="stat-card-label">✅ Sessions done</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Bottom nav -->
+<div class="bottom-nav">
+  <div class="nav-item active" id="nav-home" onclick="showPage('home')">
+    <span class="nav-icon">🏠</span>Home
+  </div>
+  <div class="nav-item" id="nav-vocab" onclick="showPage('vocab')">
+    <span class="nav-icon">📖</span>Words
+  </div>
+  <div class="nav-item" id="nav-progress" onclick="showPage('progress')">
+    <span class="nav-icon">📊</span>Progress
+  </div>
+</div>
+
+<!-- Exercise overlay -->
+<div class="overlay" id="overlay">
+  <div class="exercise-sheet">
+    <div class="sheet-top">
+      <div class="sheet-mode" id="sheet-label">VOCAB</div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="sheet-progress" id="sheet-prog"></div>
+        <div class="close-btn" onclick="closeEx()">✕</div>
+      </div>
+    </div>
+    <div id="ex-content"></div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const VOCAB = [
+  // General B1
+  { en:"achieve", ru:"достигать", ph:"/əˈtʃiːv/", ex:"I want to achieve my goals.", tag:"general", lvl:0 },
+  { en:"improve", ru:"улучшать", ph:"/ɪmˈpruːv/", ex:"Practice helps you improve.", tag:"general", lvl:0 },
+  { en:"fluent", ru:"свободно владеющий", ph:"/ˈfluːənt/", ex:"She speaks fluent English.", tag:"general", lvl:1 },
+  { en:"persistent", ru:"настойчивый", ph:"/pəˈsɪstənt/", ex:"Be persistent and you'll succeed.", tag:"general", lvl:0 },
+  { en:"meanwhile", ru:"тем временем", ph:"/ˈmiːnwaɪl/", ex:"Meanwhile, the team was working.", tag:"general", lvl:1 },
+  { en:"efficient", ru:"эффективный", ph:"/ɪˈfɪʃnt/", ex:"This method is efficient.", tag:"general", lvl:0 },
+  { en:"deadline", ru:"дедлайн / срок", ph:"/ˈdedlaɪn/", ex:"The deadline is Friday.", tag:"general", lvl:2 },
+  { en:"grateful", ru:"благодарный", ph:"/ˈɡreɪtfl/", ex:"I'm grateful for your help.", tag:"general", lvl:1 },
+  { en:"schedule", ru:"расписание", ph:"/ˈʃedjuːl/", ex:"Let's schedule a meeting.", tag:"general", lvl:2 },
+  { en:"launch", ru:"запускать / запуск", ph:"/lɔːntʃ/", ex:"We'll launch next week.", tag:"general", lvl:1 },
+  // IT vocab
+  { en:"deploy", ru:"развернуть / выкатить", ph:"/dɪˈplɔɪ/", ex:"We deploy to Vercel.", tag:"it", lvl:0 },
+  { en:"repository", ru:"репозиторий", ph:"/rɪˈpɒzɪtri/", ex:"Push to the repository.", tag:"it", lvl:0 },
+  { en:"render", ru:"отрендерить / отобразить", ph:"/ˈrendə/", ex:"The component renders on load.", tag:"it", lvl:0 },
+  { en:"fetch", ru:"получить (запрос)", ph:"/fetʃ/", ex:"Fetch data from the API.", tag:"it", lvl:1 },
+  { en:"callback", ru:"функция обратного вызова", ph:"/ˈkɔːlbæk/", ex:"Pass a callback function.", tag:"it", lvl:0 },
+  { en:"dependencies", ru:"зависимости", ph:"/dɪˈpendənsiːz/", ex:"Install your dependencies.", tag:"it", lvl:0 },
+  { en:"breakpoint", ru:"точка останова", ph:"/ˈbreɪkpɔɪnt/", ex:"Set a breakpoint on line 42.", tag:"it", lvl:1 },
+  { en:"refactor", ru:"рефакторить", ph:"/ˈriːfæktə/", ex:"Let's refactor this function.", tag:"it", lvl:0 },
+  // F1 vocab
+  { en:"pole position", ru:"поул-позиция", ph:"/pəʊl pəˈzɪʃn/", ex:"He starts from pole position.", tag:"f1", lvl:0 },
+  { en:"pit stop", ru:"заезд на пит-стоп", ph:"/ˈpɪt stɒp/", ex:"Fast pit stop wins races.", tag:"f1", lvl:1 },
+  { en:"overtake", ru:"обогнать", ph:"/ˌəʊvəˈteɪk/", ex:"He overtook on the straight.", tag:"f1", lvl:0 },
+  { en:"safety car", ru:"машина безопасности", ph:"/ˈseɪfti kɑː/", ex:"Safety car deployed on lap 5.", tag:"f1", lvl:2 },
+];
+
+const GRAMMAR = [
+  { q:"She ___ to the gym every morning.", opts:["go","goes","going","gone"], ans:1, explain:"3rd person singular → verb + s (Present Simple)" },
+  { q:"I ___ working on this since Monday.", opts:["am","was","have been","had"], ans:2, explain:"Present Perfect Continuous: have been + -ing" },
+  { q:"If I ___ more time, I would travel.", opts:["have","had","has","having"], ans:1, explain:"2nd conditional: If + past simple, would + verb" },
+  { q:"The report ___ submitted yesterday.", opts:["was","were","is","be"], ans:0, explain:"Passive voice (past): was/were + past participle" },
+  { q:"He ___ play guitar when he was young.", opts:["can","could","will","does"], ans:1, explain:"'Could' = past ability" },
+  { q:"I haven't seen him ___ last week.", opts:["for","since","ago","during"], ans:1, explain:"'Since' = from a point in time (use with Perfect tenses)" },
+  { q:"She asked me where I ___ from.", opts:["am","was","were","be"], ans:0, explain:"Reported speech in present context keeps present tense" },
+  { q:"You ___ study if you want to pass.", opts:["must","mustn't","should","shouldn't"], ans:2, explain:"'Should' = advice / recommendation" },
+  { q:"By 2030, AI ___ changed everything.", opts:["will have","will","has","had"], ans:0, explain:"Future Perfect: will have + past participle" },
+  { q:"Neither of the options ___ good.", opts:["are","is","were","am"], ans:1, explain:"'Neither of' takes singular verb" },
+];
+
+const TYPING = [
+  { ru:"Я хочу выучить английский до уровня B2", en:"I want to learn English up to B2 level" },
+  { ru:"Каждый день я занимаюсь практикой", en:"Every day I practice" },
+  { ru:"Это занимает много времени, но я не сдаюсь", en:"It takes a lot of time but I don't give up" },
+  { ru:"Мне нравится учить новые слова", en:"I like learning new words" },
+  { ru:"Программирование — моя основная работа", en:"Programming is my main job" },
+  { ru:"Я работаю над веб-приложениями", en:"I work on web applications" },
+  { ru:"Клиентам нравятся красивые интерфейсы", en:"Clients like beautiful interfaces" },
+  { ru:"Я планирую запустить свой проект", en:"I plan to launch my own project" },
+];
+
+const READING = [
+  {
+    text: `Frontend development has <span class="highlight">changed dramatically</span> in recent years. Developers now use frameworks like Next.js and React to build <span class="highlight">fast, scalable</span> applications. The role requires not only coding skills but also <span class="highlight">communication</span> with clients and teamwork. Many developers work <span class="highlight">remotely</span>, which gives them flexibility but also demands strong self-discipline.`,
+    questions: [
+      { q:"What frameworks are mentioned in the text?", opts:["Vue and Angular","Next.js and React","Django and Laravel","None"], ans:1 },
+      { q:"What does remote work require?", opts:["A fast computer","Self-discipline","A big team","Office space"], ans:1 },
+      { q:"Frontend development has been ____ in recent years.", opts:["stable","shrinking","changing dramatically","getting simpler"], ans:2 },
+    ]
+  },
+  {
+    text: `Formula 1 is one of the most <span class="highlight">technically advanced</span> sports in the world. Each car is built to be <span class="highlight">aerodynamically efficient</span>. Teams spend <span class="highlight">millions</span> developing new parts every season. Drivers train for <span class="highlight">months</span> to handle the physical demands of racing at over 300 km/h. Strategy, including pit stop timing, can be the <span class="highlight">difference</span> between winning and losing.`,
+    questions: [
+      { q:"What can decide the race result?", opts:["Weather","Pit stop strategy","The car colour","The track length"], ans:1 },
+      { q:"How fast do F1 cars go?", opts:["Over 200 km/h","Over 300 km/h","Over 400 km/h","150 km/h"], ans:1 },
+      { q:"What do teams spend millions on?", opts:["Driver salaries only","Developing new parts","Marketing campaigns","Fuel costs"], ans:1 },
+    ]
+  },
+];
+
+const LISTENING = [
+  { word:"negotiate", phonetic:"/nɪˈɡəʊʃieɪt/", ru:"переговоры / договариваться", hint:"Sounds like 'go-she-ate' in the middle" },
+  { word:"entrepreneur", phonetic:"/ˌɒntrəprəˈnɜː/", ru:"предприниматель", hint:"French origin — tricky pronunciation!" },
+  { word:"thoroughly", phonetic:"/ˈθʌrəli/", ru:"тщательно / полностью", hint:"The 'th' is soft like in 'the'" },
+  { word:"throughout", phonetic:"/θruːˈaʊt/", ru:"на протяжении", hint:"Think: 'through' + 'out'" },
+  { word:"sufficient", phonetic:"/səˈfɪʃnt/", ru:"достаточный", hint:"Ends like 'efficient'" },
+];
+
+const PHRASES = [
+  { en:"To be honest", ru:"Честно говоря", ex:"To be honest, I don't know." },
+  { en:"It depends on", ru:"Это зависит от", ex:"It depends on the requirements." },
+  { en:"In the long run", ru:"В долгосрочной перспективе", ex:"In the long run, it saves time." },
+  { en:"As a matter of fact", ru:"На самом деле / Фактически", ex:"As a matter of fact, I agree." },
+  { en:"On the other hand", ru:"С другой стороны", ex:"On the other hand, it's expensive." },
+  { en:"Take into account", ru:"Принять во внимание", ex:"Take the deadline into account.", },
+  { en:"Keep in mind", ru:"Иметь в виду", ex:"Keep in mind the client's feedback." },
+  { en:"Get the hang of", ru:"Освоить / Разобраться", ex:"You'll get the hang of React soon." },
+];
+
+const PREPOSITIONS = [
+  { q:"I'm interested ___ frontend development.", ans:"in", opts:["in","on","at","for"], explain:"interested IN something" },
+  { q:"She's been working here ___ 2022.", ans:"since", opts:["for","since","from","at"], explain:"since = from a specific point in time" },
+  { q:"The meeting is ___ Monday morning.", ans:"on", opts:["in","on","at","by"], explain:"on + day of week" },
+  { q:"I'll finish ___ the end of the week.", ans:"by", opts:["at","on","by","until"], explain:"by = no later than" },
+  { q:"He's good ___ solving problems.", ans:"at", opts:["in","at","on","for"], explain:"good AT doing something" },
+  { q:"We talked ___ the phone for an hour.", ans:"on", opts:["on","in","by","at"], explain:"on the phone / on a call" },
+  { q:"She apologized ___ being late.", ans:"for", opts:["about","for","of","on"], explain:"apologize FOR something" },
+];
+
+// ============================================================
+// STATE
+// ============================================================
+const today = new Date().toDateString();
+
+let S = JSON.parse(localStorage.getItem('eng_v2') || 'null') || {
+  xp: 0, streak: 0, lastDate: null,
+  totalSessions: 0, wordsLearned: 0,
+  weekDays: [false,false,false,false,false,false,false],
+  tasks: { vocab:false, grammar:false, typing:false, reading:false, listening:false, review:false },
+  wordLevels: VOCAB.map(w => w.lvl),
+  reminders: { morning:false, evening:false },
+  todaySeconds: 0,
+  totalSeconds: 0,
+};
+
+if (S.lastDate !== today) {
+  S.tasks = { vocab:false, grammar:false, typing:false, reading:false, listening:false, review:false };
+  if (S.lastDate) {
+    const yest = new Date(); yest.setDate(yest.getDate()-1);
+    S.streak = (S.lastDate === yest.toDateString()) ? S.streak + 1 : 0;
+  }
+  S.lastDate = today;
+  S.todaySeconds = 0;
+  const di = new Date().getDay();
+  S.weekDays[di] = false;
+  save();
+}
+
+function save() { localStorage.setItem('eng_v2', JSON.stringify(S)); }
+
+// ============================================================
+// SESSION TIMER
+// ============================================================
+let timerRunning = false, timerInterval = null;
+const GOAL_SEC = 30 * 60; // 30 min goal
+const CIRC = 2 * Math.PI * 22; // 138.2
+
+function toggleTimer() {
+  if (timerRunning) {
+    clearInterval(timerInterval);
+    timerRunning = false;
+    document.getElementById('timer-btn').textContent = 'Resume';
+    document.getElementById('timer-label').textContent = 'Session paused';
+  } else {
+    timerRunning = true;
+    document.getElementById('timer-btn').textContent = 'Pause';
+    document.getElementById('timer-label').textContent = 'Session active 🟢';
+    timerInterval = setInterval(() => {
+      S.todaySeconds++;
+      S.totalSeconds = (S.totalSeconds || 0) + 1;
+      save();
+      renderTimer();
+    }, 1000);
+  }
+}
+
+function renderTimer() {
+  const m = Math.floor(S.todaySeconds / 60);
+  const s = S.todaySeconds % 60;
+  const pct = Math.min(S.todaySeconds / GOAL_SEC, 1);
+  const offset = CIRC * (1 - pct);
+  document.getElementById('timer-display').textContent = m + 'm';
+  document.getElementById('timer-prog').style.strokeDashoffset = offset;
+  document.getElementById('timer-sub').textContent =
+    S.todaySeconds >= GOAL_SEC
+      ? `🎯 Goal reached! ${m} min total`
+      : `Goal: 30–60 min · ${Math.round(pct*100)}% done`;
+}
+
+// ============================================================
+// UI UPDATE
+// ============================================================
+function updateUI() {
+  document.getElementById('streak-num').textContent = S.streak;
+  document.getElementById('s-streak').textContent = S.streak;
+  document.getElementById('s-words').textContent = S.wordsLearned;
+  document.getElementById('s-xp').textContent = S.xp;
+  document.getElementById('s-sessions').textContent = S.totalSessions;
+
+  const level = Math.floor(S.xp / 100) + 1;
+  const xpInLevel = S.xp % 100;
+  document.getElementById('level-num').textContent = level;
+  document.getElementById('xp-text').textContent = `${xpInLevel} / 100 XP`;
+  document.getElementById('xp-fill').style.width = xpInLevel + '%';
+
+  // Tasks
+  let done = 0;
+  Object.keys(S.tasks).forEach(k => {
+    if (S.tasks[k]) {
+      done++;
+      document.getElementById('task-' + k)?.classList.add('done');
+      const ch = document.getElementById('check-' + k);
+      if (ch) ch.textContent = '✓';
+    }
+  });
+  document.getElementById('task-progress').textContent = `${done} / 6 done`;
+
+  // Week grid
+  const grid = document.getElementById('week-grid');
+  const dnames = ['S','M','T','W','T','F','S'];
+  grid.innerHTML = '';
+  dnames.forEach((d, i) => {
+    const el = document.createElement('div');
+    el.className = 'day-dot' + (S.weekDays[i] ? ' done' : '');
+    el.innerHTML = `<div class="dot-inner"></div><span>${d}</span>`;
+    grid.appendChild(el);
+  });
+
+  // Today time display
+  const tm = Math.floor(S.todaySeconds / 60);
+  const pct = Math.min(Math.round(S.todaySeconds / GOAL_SEC * 100), 100);
+  document.getElementById('today-time-val').textContent = tm + 'm';
+  document.getElementById('today-time-target').textContent = `Goal: 30 min · ${pct}% done`;
+
+  // Reminders
+  ['morning','evening'].forEach(r => {
+    const el = document.getElementById('tog-' + r);
+    if (el) el.className = 'toggle' + (S.reminders[r] ? ' on' : '');
+  });
+
+  renderWordList('all');
+  renderTimer();
+}
+
+function renderWordList(filter) {
+  const list = document.getElementById('word-list');
+  list.innerHTML = '';
+  VOCAB.forEach((w, i) => {
+    const lvl = S.wordLevels[i];
+    if (filter === 'mastered' && lvl < 3) return;
+    if (filter === 'learning' && (lvl === 0 || lvl >= 3)) return;
+    if (filter === 'it' && w.tag !== 'it') return;
+    const el = document.createElement('div');
+    el.className = 'word-item';
+    el.innerHTML = `
+      <div class="word-dot lvl-${lvl}"></div>
+      <div class="word-en">${w.en}</div>
+      <div class="word-ru">${w.ru}</div>
+      <div class="word-tag">${w.tag}</div>`;
+    list.appendChild(el);
+  });
+}
+
+function filterWords(f, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderWordList(f);
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.getElementById('nav-' + name).classList.add('active');
+  updateUI();
+}
+
+// ============================================================
+// EXERCISE ENGINE
+// ============================================================
+let EX = { type:'', idx:0, correct:0, flipped:false, data:[] };
+
+function startEx(type) {
+  let data = [];
+  if (type === 'flashcard') data = [...VOCAB.filter(w => w.tag === 'general')].sort(() => Math.random()-0.5).slice(0, 10);
+  else if (type === 'grammar') data = [...GRAMMAR].sort(() => Math.random()-0.5).slice(0, 8);
+  else if (type === 'typing') data = [...TYPING].sort(() => Math.random()-0.5).slice(0, 8);
+  else if (type === 'reading') data = READING;
+  else if (type === 'listening') data = [...LISTENING].sort(() => Math.random()-0.5);
+  else if (type === 'review') data = VOCAB.filter((w,i) => S.wordLevels[i] < 3).slice(0, 10);
+  else if (type === 'it-vocab') data = [...VOCAB.filter(w => w.tag === 'it')].sort(() => Math.random()-0.5);
+  else if (type === 'f1-vocab') data = [...VOCAB.filter(w => w.tag === 'f1')].sort(() => Math.random()-0.5);
+  else if (type === 'phrases') data = [...PHRASES].sort(() => Math.random()-0.5);
+  else if (type === 'prepositions') data = [...PREPOSITIONS].sort(() => Math.random()-0.5);
+
+  EX = { type, idx:0, correct:0, flipped:false, data };
+  document.getElementById('overlay').classList.add('active');
+  // Auto-start timer
+  if (!timerRunning) toggleTimer();
+  renderEx();
+}
+
+function closeEx() {
+  document.getElementById('overlay').classList.remove('active');
+}
+
+function setLabel(label) { document.getElementById('sheet-label').textContent = label; }
+function setProg(i, total) { document.getElementById('sheet-prog').textContent = `${i+1} / ${total}`; }
+
+function renderEx() {
+  const c = document.getElementById('ex-content');
+  const { type, idx, data } = EX;
+
+  if (idx >= data.length) { showResult(); return; }
+  setProg(idx, data.length);
+
+  if (type === 'flashcard' || type === 'it-vocab' || type === 'f1-vocab' || type === 'review') {
+    setLabel(type === 'review' ? 'REVIEW' : type === 'f1-vocab' ? 'F1 ENGLISH' : type === 'it-vocab' ? 'IT ENGLISH' : 'VOCABULARY');
+    const w = data[idx];
+    const showEn = type !== 'review';
+    EX.flipped = false;
+    c.innerHTML = `
+      <div class="flashcard" id="fc" onclick="flipCard()">
+        <div class="card-word">${showEn ? w.en : w.ru}</div>
+        ${showEn ? `<div class="card-phonetic">${w.ph||''}</div>` : ''}
+        <div class="card-hint">Tap to reveal</div>
+        <div class="card-translation" id="ctrans">${showEn ? w.ru : w.en}</div>
+        <div class="card-example" id="cex">${w.ex||''}</div>
+      </div>
+      <div class="btn-row" id="rate-btns" style="display:none">
+        <button class="btn btn-bad" onclick="rateCard(0)">😕 Hard</button>
+        <button class="btn btn-ok" onclick="rateCard(1)">🤔 OK</button>
+        <button class="btn btn-good" onclick="rateCard(2)">✅ Easy</button>
+      </div>
+      <button class="btn-primary" id="flip-btn" onclick="flipCard()">Tap card to reveal</button>`;
+
+  } else if (type === 'grammar' || type === 'prepositions') {
+    setLabel(type === 'prepositions' ? 'PREPOSITIONS' : 'GRAMMAR');
+    const ex = data[idx];
+    c.innerHTML = `
+      <div class="grammar-q">${ex.q.replace('___','<span class="blank">___</span>')}</div>
+      <div class="options-grid" id="opts">
+        ${ex.opts.map((o,i)=>`<button class="option-btn" onclick="answerMC(${i})">${o}</button>`).join('')}
+      </div>
+      <div id="ex-explain"></div>`;
+
+  } else if (type === 'typing') {
+    setLabel('WRITE IT OUT');
+    const ex = data[idx];
+    c.innerHTML = `
+      <div class="typing-prompt">${ex.ru}</div>
+      <div class="typing-hint">Translate to English</div>
+      <input class="typing-input" id="tinp" placeholder="Type here..." autocomplete="off" autocorrect="off" spellcheck="false">
+      <div class="feedback-msg" id="tfb"></div>
+      <button class="btn-primary" onclick="checkTyping()">Check →</button>`;
+    setTimeout(() => document.getElementById('tinp')?.focus(), 80);
+    document.getElementById('tinp').addEventListener('keydown', e => { if(e.key==='Enter') checkTyping(); });
+
+  } else if (type === 'reading') {
+    setLabel('READING');
+    const pass = data[idx % data.length];
+    c.innerHTML = `
+      <div class="reading-text">${pass.text}</div>
+      <div class="reading-q" id="rq-text"></div>
+      <div class="options-grid" id="ropts"></div>
+      <div id="r-explain"></div>`;
+    renderReadingQ(pass, 0);
+
+  } else if (type === 'listening') {
+    setLabel('LISTENING');
+    const w = data[idx];
+    c.innerHTML = `
+      <div class="listen-card">
+        <div class="listen-word" style="filter:blur(6px);transition:filter 0.4s" id="lword">${w.word}</div>
+        <div class="listen-sub">${w.phonetic}</div>
+        <div class="listen-btn" onclick="speakWord('${w.word}')">🔊</div>
+      </div>
+      <div class="typing-hint">Tap 🔊 to hear the word · Guess what it is</div>
+      <div style="text-align:center;margin-bottom:16px">
+        <button style="background:var(--card);border:1px solid var(--border);border-radius:10px;padding:8px 18px;color:var(--muted);cursor:pointer;font-family:'Syne',sans-serif;font-weight:700;font-size:13px" onclick="revealListening()">Reveal word</button>
+      </div>
+      <div id="listen-reveal" style="display:none">
+        <div style="text-align:center;font-family:'Syne',sans-serif;font-weight:700;font-size:18px;color:var(--accent);margin-bottom:8px">${w.ru}</div>
+        <div style="text-align:center;font-size:13px;color:var(--muted);margin-bottom:18px">${w.hint}</div>
+        <div class="btn-row">
+          <button class="btn btn-bad" onclick="nextListening(false)">Didn't know</button>
+          <button class="btn btn-good" onclick="nextListening(true)">Knew it! ✓</button>
+        </div>
+      </div>`;
+
+  } else if (type === 'phrases') {
+    setLabel('PHRASES');
+    const ph = data[idx];
+    EX.flipped = false;
+    c.innerHTML = `
+      <div class="flashcard" id="fc" onclick="flipCard()">
+        <div class="card-word" style="font-size:22px;line-height:1.3">${ph.en}</div>
+        <div class="card-hint">Tap to see Russian + example</div>
+        <div class="card-translation" id="ctrans">${ph.ru}</div>
+        <div class="card-example" id="cex">${ph.ex}</div>
+      </div>
+      <div class="btn-row" id="rate-btns" style="display:none">
+        <button class="btn btn-bad" onclick="rateCard(0)">😕 Hard</button>
+        <button class="btn btn-good" onclick="rateCard(2)">✅ Got it</button>
+      </div>
+      <button class="btn-primary" id="flip-btn" onclick="flipCard()">Tap card to reveal</button>`;
+  }
+}
+
+// Reading sub-system
+let rqIdx = 0;
+function renderReadingQ(pass, qi) {
+  rqIdx = qi;
+  if (qi >= pass.questions.length) { EX.idx++; renderEx(); return; }
+  const q = pass.questions[qi];
+  document.getElementById('rq-text').textContent = q.q;
+  setProg(qi, pass.questions.length);
+  document.getElementById('ropts').innerHTML = q.opts.map((o,i) =>
+    `<button class="option-btn" onclick="answerReading(${i})">${o}</button>`
+  ).join('');
+  document.getElementById('r-explain').innerHTML = '';
+}
+
+function answerReading(chosen) {
+  const pass = EX.data[EX.idx % EX.data.length];
+  const q = pass.questions[rqIdx];
+  const btns = document.querySelectorAll('#ropts .option-btn');
+  btns.forEach(b => b.style.pointerEvents = 'none');
+  btns[q.ans].classList.add('correct');
+  if (chosen !== q.ans) btns[chosen].classList.add('wrong');
+  else EX.correct++;
+  setTimeout(() => renderReadingQ(pass, rqIdx + 1), 1300);
+}
+
+function flipCard() {
+  if (EX.flipped) return;
+  EX.flipped = true;
+  document.getElementById('ctrans').style.display = 'block';
+  document.getElementById('cex').style.display = 'block';
+  document.querySelector('.card-hint')?.remove();
+  document.getElementById('rate-btns').style.display = 'flex';
+  document.getElementById('flip-btn')?.remove();
+}
+
+function rateCard(r) {
+  const w = EX.data[EX.idx];
+  const vocabIdx = VOCAB.findIndex(v => v.en === (w.en || w.word));
+  if (vocabIdx >= 0) {
+    const lvl = S.wordLevels[vocabIdx];
+    if (r === 2 && lvl < 3) S.wordLevels[vocabIdx]++;
+    else if (r === 0 && lvl > 0) S.wordLevels[vocabIdx]--;
+  }
+  if (r > 0) EX.correct++;
+  EX.idx++;
+  renderEx();
+}
+
+function answerMC(chosen) {
+  const ex = EX.data[EX.idx];
+  const btns = document.querySelectorAll('#opts .option-btn');
+  btns.forEach(b => b.style.pointerEvents = 'none');
+  const ansIdx = ex.opts.indexOf(ex.ans !== undefined ? ex.ans : ex.opts[ex.ans]);
+  const correctIdx = ex.ans !== undefined ? (typeof ex.ans === 'number' ? ex.ans : ex.opts.indexOf(ex.ans)) : 0;
+  btns[correctIdx].classList.add('correct');
+  const isCorrect = chosen === correctIdx;
+  if (!isCorrect) btns[chosen].classList.add('wrong');
+  else EX.correct++;
+  document.getElementById('ex-explain').innerHTML = `<div class="explain-box">${isCorrect ? '✓ ' : '✗ '}${ex.explain}</div>`;
+  setTimeout(() => { EX.idx++; renderEx(); }, 1600);
+}
+
+function checkTyping() {
+  const inp = document.getElementById('tinp');
+  const ex = EX.data[EX.idx];
+  const val = inp.value.trim().toLowerCase().replace(/[.,!?]/g,'');
+  const correct = ex.en.toLowerCase().replace(/[.,!?]/g,'');
+  const fb = document.getElementById('tfb');
+  if (val === correct) {
+    inp.className = 'typing-input correct';
+    fb.textContent = '✓ Perfect!'; fb.className = 'feedback-msg good';
+    EX.correct++;
+    setTimeout(() => { EX.idx++; renderEx(); }, 1100);
+  } else {
+    inp.className = 'typing-input wrong';
+    fb.innerHTML = `✗ <span style="color:var(--success)">${ex.en}</span>`;
+    fb.className = 'feedback-msg bad';
+    setTimeout(() => { EX.idx++; renderEx(); }, 2200);
+  }
+}
+
+function speakWord(word) {
+  if ('speechSynthesis' in window) {
+    const u = new SpeechSynthesisUtterance(word);
+    u.lang = 'en-GB'; u.rate = 0.85;
+    speechSynthesis.speak(u);
+    document.getElementById('lword').style.filter = 'blur(0)';
+  }
+}
+
+function revealListening() {
+  document.getElementById('lword').style.filter = 'blur(0)';
+  document.getElementById('listen-reveal').style.display = 'block';
+}
+
+function nextListening(knew) {
+  if (knew) EX.correct++;
+  EX.idx++;
+  renderEx();
+}
+
+// ============================================================
+// RESULT
+// ============================================================
+const XP_MAP = { flashcard:20, grammar:20, typing:20, reading:15, listening:15, review:10, 'it-vocab':15, 'f1-vocab':10, phrases:10, prepositions:15 };
+const TASK_MAP = { flashcard:'vocab', grammar:'grammar', typing:'typing', reading:'reading', listening:'listening', review:'review' };
+
+function showResult() {
+  const type = EX.type;
+  const xp = XP_MAP[type] || 10;
+  const score = EX.correct;
+  const total = EX.data.length;
+  const pct = Math.round(score / Math.max(total,1) * 100);
+
+  S.xp += xp;
+  S.totalSessions++;
+  if (TASK_MAP[type] && !S.tasks[TASK_MAP[type]]) {
+    S.tasks[TASK_MAP[type]] = true;
+    if (['flashcard','it-vocab','f1-vocab'].includes(type)) S.wordsLearned += EX.data.length;
+  }
+  const allDone = Object.values(S.tasks).every(v => v);
+  if (allDone) { S.weekDays[new Date().getDay()] = true; }
+  save();
+  updateUI();
+
+  const emoji = pct >= 80 ? '🔥' : pct >= 50 ? '😊' : '💪';
+  const msg = pct >= 80 ? 'Excellent!' : pct >= 50 ? 'Good work!' : 'Keep going!';
+
+  document.getElementById('ex-content').innerHTML = `
+    <div class="result-screen">
+      <div class="result-emoji">${emoji}</div>
+      <div class="result-title">${msg}</div>
+      <div class="result-sub">${pct}% correct · session timer running</div>
+      <div class="result-stats">
+        <div class="r-stat"><div class="r-stat-val">+${xp}</div><div class="r-stat-label">XP</div></div>
+        <div class="r-stat"><div class="r-stat-val">${score}/${total}</div><div class="r-stat-label">Correct</div></div>
+        <div class="r-stat"><div class="r-stat-val">${Math.floor(S.todaySeconds/60)}m</div><div class="r-stat-label">Today</div></div>
+      </div>
+      <button class="btn-primary" onclick="closeEx()">Done ✓</button>
+    </div>`;
+}
+
+// ============================================================
+// REMINDERS
+// ============================================================
+function toggleReminder(which) {
+  S.reminders[which] = !S.reminders[which];
+  save(); updateUI();
+  if (S.reminders[which] && 'Notification' in window) {
+    Notification.requestPermission();
+  }
+}
+
+// ============================================================
+// PWA INSTALL
+// ============================================================
+let deferredPrompt = null;
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('install-banner').classList.remove('hidden');
+});
+
+function installPWA() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(() => {
+      deferredPrompt = null;
+      document.getElementById('install-banner').classList.add('hidden');
+    });
+  }
+}
+
+// ============================================================
+// SERVICE WORKER
+// ============================================================
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(() => {});
+}
+
+// ============================================================
+// INIT
+// ============================================================
+updateUI();
+</script>
+</body>
+</html>
